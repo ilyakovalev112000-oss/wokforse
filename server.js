@@ -98,6 +98,8 @@ class SqliteSessionStore extends Store {
 const sessionStore = new SqliteSessionStore(db);
 
 app.disable('x-powered-by');
+// Railway terminates HTTPS at its proxy; trust the proxy so secure session cookies are issued.
+app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '30kb' }));
 app.use(express.urlencoded({ extended: false, limit: '30kb' }));
