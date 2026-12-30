@@ -184,7 +184,7 @@ app.post('/api/requests', auth, (req,res) => {
 });
 app.get('/api/requests', auth, (req,res) => {
  const u=currentUser(req);
- const rows=u.role==='admin'
+ const rows=['admin','founder'].includes(u.role)
   ? db.prepare('SELECT r.*,u.name user_name FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC LIMIT 100').all()
   : db.prepare('SELECT * FROM requests WHERE user_id=? ORDER BY id DESC LIMIT 100').all(u.id);
  res.json({requests:rows});
