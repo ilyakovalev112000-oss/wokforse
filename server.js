@@ -1,10 +1,10 @@
 const express = require('express');
 const session = require('express-session');
-const SQLiteStore = require('connect-sqlite3')(session);
 const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 const helmet = require('helmet');
 const path = require('path');
+const { Store } = session;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,6 +14,8 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 db.exec(`
+CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, sess TEXT NOT NULL, expired INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_expired_idx ON sessions(expired);
 CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  name TEXT NOT NULL,
@@ -46,6 +48,45 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 `);
 
+class SqliteSessionStore extends Store {
+ constructor(database) {
+  super();
+  this.db = database;
+  this.getStmt = database.prepare('SELECT sess, expired FROM sessions WHERE sid=?');
+  this.setStmt = database.prepare('INSERT INTO sessions(sid,sess,expired) VALUES(?,?,?) ON CONFLICT(sid) DO UPDATE SET sess=excluded.sess, expired=excluded.expired');
+  this.destroyStmt = database.prepare('DELETE FROM sessions WHERE sid=?');
+  this.touchStmt = database.prepare('UPDATE sessions SET expired=? WHERE sid=?');
+  this.cleanup = database.prepare('DELETE FROM sessions WHERE expired<=?');
+ }
+ get(sid, cb) {
+  try {
+   const row = this.getStmt.get(sid);
+   if (!row) return cb(null, null);
+   if (row.expired <= Date.now()) { this.destroyStmt.run(sid); return cb(null, null); }
+   cb(null, JSON.parse(row.sess));
+  } catch (e) { cb(e); }
+ }
+ set(sid, sess, cb) {
+  try {
+   const expires = sess.cookie && sess.cookie.expires ? new Date(sess.cookie.expires).getTime() : Date.now() + 86400000;
+   this.setStmt.run(sid, JSON.stringify(sess), expires);
+   this.cleanup.run(Date.now());
+   if (cb) cb(null);
+  } catch (e) { if (cb) cb(e); }
+ }
+ destroy(sid, cb) {
+  try { this.destroyStmt.run(sid); if (cb) cb(null); } catch (e) { if (cb) cb(e); }
+ }
+ touch(sid, sess, cb) {
+  try {
+   const expires = sess.cookie && sess.cookie.expires ? new Date(sess.cookie.expires).getTime() : Date.now() + 86400000;
+   this.touchStmt.run(expires, sid);
+   if (cb) cb(null);
+  } catch (e) { if (cb) cb(e); }
+ }
+}
+const sessionStore = new SqliteSessionStore(db);
+
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '30kb' }));
@@ -54,7 +95,7 @@ app.use(session({
  secret: process.env.SESSION_SECRET || 'development-only-change-this-secret',
  resave: false,
  saveUninitialized: false,
- store: new SQLiteStore({ db: 'sessions.sqlite', dir: path.dirname(dbPath) }),
+ store: sessionStore,
  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 1000 * 60 * 60 * 8 }
 }));
 app.use(express.static(path.join(__dirname, 'public')));
