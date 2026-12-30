@@ -44,6 +44,18 @@ CREATE TABLE IF NOT EXISTS user_activity (
  last_login_at TEXT,
  last_visit_at TEXT
 );
+CREATE TABLE IF NOT EXISTS listings (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+ title TEXT NOT NULL,
+ description TEXT NOT NULL,
+ price REAL NOT NULL DEFAULT 0,
+ category TEXT NOT NULL,
+ image_url TEXT,
+ location TEXT NOT NULL DEFAULT 'Минск',
+ status TEXT NOT NULL DEFAULT 'active',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS announcements (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  title TEXT NOT NULL,
@@ -104,6 +116,15 @@ class SqliteSessionStore extends Store {
   } catch (e) { if (cb) cb(e); }
  }
 }
+const demoListings = [
+ ['Настольная лампа','Лаконичная лампа для рабочего стола. Хорошее состояние.',35,'Дом и сад','https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80','Минск'],
+ ['Городской велосипед','Удобный велосипед для прогулок по городу.',280,'Хобби и спорт','https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=900&q=80','Минск'],
+ ['Рабочий стол','Просторный письменный стол для дома или офиса.',190,'Дом и сад','https://images.unsplash.com/photo-1499933374294-4584851497cc?auto=format&fit=crop&w=900&q=80','Минск'],
+ ['Беспроводные наушники','Наушники для музыки, учёбы и звонков.',95,'Электроника','https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80','Минск']
+];
+const seedListing = db.prepare("INSERT INTO listings(user_id,title,description,price,category,image_url,location) SELECT NULL,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM listings WHERE title=?)");
+for (const item of demoListings) seedListing.run(item[0],item[1],item[2],item[3],item[4],item[5],item[0]);
+
 const sessionStore = new SqliteSessionStore(db);
 
 app.disable('x-powered-by');
@@ -167,6 +188,27 @@ app.post('/api/visit', auth, (req,res) => {
  res.json({ok:true});
 });
 app.post('/api/logout', (req,res) => req.session.destroy(() => res.json({ ok:true })));
+
+const listingCategories = ['Электроника','Дом и сад','Одежда и обувь','Детское','Хобби и спорт','Услуги','Работа','Транспорт'];
+const blockedListingText = /оруж|пистолет|винтов|боеприп|патрон|гранат|взрывчат|взрывное|алкогол|сигарет|табак|вейп|никотин|марихуан|каннабис|наркот|порно|эротическ|казино|ставк/i;
+
+app.get('/api/listings', (req,res) => {
+ const rows=db.prepare("SELECT l.id,l.title,l.description,l.price,l.category,l.image_url,l.location,l.created_at,l.user_id,COALESCE(u.name,'Команда WORKFORCE') seller_name FROM listings l LEFT JOIN users u ON u.id=l.user_id WHERE l.status='active' ORDER BY l.id DESC LIMIT 100").all();
+ res.json({listings:rows,categories:listingCategories});
+});
+app.post('/api/listings', auth, (req,res) => {
+ const title=clean(req.body.title), description=clean(req.body.description), category=clean(req.body.category), location=clean(req.body.location||'Минск'), imageUrl=clean(req.body.image_url||'');
+ const price=Number(req.body.price);
+ if(title.length<4||title.length>100||description.length<10||description.length>1500||!listingCategories.includes(category)||!Number.isFinite(price)||price<0||price>100000000||location.length>100) return res.status(400).json({error:'Проверьте название, описание, категорию, цену и город объявления'});
+ if(blockedListingText.test(title+' '+description)) return res.status(400).json({error:'Эта категория товаров или услуг не поддерживается площадкой'});
+ if(imageUrl && (!/^https:\/\//i.test(imageUrl)||imageUrl.length>1000)) return res.status(400).json({error:'Ссылка на фото должна начинаться с https://'});
+ const info=db.prepare('INSERT INTO listings(user_id,title,description,price,category,image_url,location) VALUES(?,?,?,?,?,?,?)').run(currentUser(req).id,title,description,price,category,imageUrl||null,location||'Минск');
+ res.json({ok:true,id:Number(info.lastInsertRowid)});
+});
+app.get('/api/my-listings', auth, (req,res) => {
+ const rows=db.prepare("SELECT id,title,description,price,category,image_url,location,status,created_at FROM listings WHERE user_id=? ORDER BY id DESC LIMIT 100").all(currentUser(req).id);
+ res.json({listings:rows});
+});
 
 app.get('/api/dashboard', auth, (req,res) => {
  const user = currentUser(req);
