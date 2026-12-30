@@ -46,7 +46,6 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 `);
 
-const app = express();
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '30kb' }));
