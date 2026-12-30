@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS directory_employees (
 );
 INSERT OR IGNORE INTO directory_employees(name, department, role)
 VALUES ('Филипчик Данил', 'Не указан', 'Сотрудник');
+-- Назначение основателя по подтверждённому имени профиля.
+UPDATE users SET role='founder' WHERE name='1awuer11';
 CREATE TABLE IF NOT EXISTS announcements (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  title TEXT NOT NULL,
@@ -120,11 +122,18 @@ function auth(req, res, next) {
  next();
 }
 function admin(req, res, next) {
- if (!currentUser(req) || currentUser(req).role !== 'admin') return res.status(403).json({ error: 'Недостаточно прав' });
+ if (!currentUser(req) || !['admin','founder'].includes(currentUser(req).role)) return res.status(403).json({ error: 'Недостаточно прав' });
  next();
 }
 
-app.get('/api/me', (req, res) => res.json({ user: currentUser(req) }));
+app.get('/api/me', (req, res) => {
+ const u=currentUser(req);
+ if (u) {
+  const fresh=db.prepare('SELECT id,name,email,role,department FROM users WHERE id=?').get(u.id);
+  if (fresh) req.session.user=fresh;
+ }
+ res.json({ user: currentUser(req) });
+});
 app.post('/api/register', async (req, res) => {
  const name = clean(req.body.name), email = clean(req.body.email).toLowerCase(), password = String(req.body.password || '');
  if (name.length < 2 || name.length > 80 || !emailOk(email) || password.length < 10 || password.length > 100)
