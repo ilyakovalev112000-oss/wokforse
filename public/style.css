@@ -54,3 +54,6 @@ tr{transition:background .2s ease}tbody tr:hover{background:#f7f9ff}
 .profile:hover .avatar{transform:rotate(-8deg) scale(1.08);box-shadow:0 5px 15px #356df322}
 footer{animation:fadeUp .8s .2s var(--ease-out) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Store planning map */
+.map-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.map-intro h2{font:800 21px Manrope;margin:10px 0 8px}.map-intro p{max-width:650px;color:#68758a;font-size:13px;line-height:1.7;margin:0}.map-status{white-space:nowrap;background:#edf2ff;color:#356df3;border-radius:20px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:.8px}.map-panel{padding:12px;overflow:hidden}#minskMap{height:540px;width:100%;border-radius:11px;z-index:1;background:#e8edf4}.map-legend{display:flex;align-items:center;gap:8px;padding:13px 5px 3px;font-size:11px;color:#68758a}.map-dot{width:10px;height:10px;border-radius:50%;background:#356df3;border:2px solid white;box-shadow:0 0 0 2px #356df3}.map-note{color:#8792a4}@media(max-width:650px){.map-intro{display:block}.map-status{display:inline-block;margin-top:14px}#minskMap{height:420px}.map-legend{flex-wrap:wrap}}
