@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS user_activity (
  last_login_at TEXT,
  last_visit_at TEXT
 );
+CREATE TABLE IF NOT EXISTS site_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, business TEXT NOT NULL, contact TEXT NOT NULL, service TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'Новая', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS listings (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -269,6 +270,19 @@ app.get('/api/admin', auth, admin, (req,res) => res.json({
  activity:db.prepare("SELECT u.id,u.name,COALESCE(a.login_count,0) login_count,COALESCE(a.visit_count,0) visit_count,a.last_login_at,a.last_visit_at FROM users u LEFT JOIN user_activity a ON a.user_id=u.id ORDER BY COALESCE(a.last_visit_at,a.last_login_at,u.created_at) DESC LIMIT 200").all(),
  requests:db.prepare('SELECT r.*,u.name user_name FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC LIMIT 100').all()
 }));
+
+
+app.post('/api/site-leads', (req,res) => {
+ const business=clean(req.body.business), contact=clean(req.body.contact), service=clean(req.body.service), details=clean(req.body.details);
+ if(business.length<2||business.length>100||contact.length<4||contact.length>160||service.length<2||service.length>80||details.length>1200)
+  return res.status(400).json({error:'Проверьте название компании, контакт и тип сайта'});
+ if(req.body.website) return res.status(400).json({error:'Не удалось отправить заявку'});
+ const info=db.prepare('INSERT INTO site_leads(business,contact,service,details) VALUES(?,?,?,?)').run(business,contact,service,details);
+ res.status(201).json({ok:true,id:Number(info.lastInsertRowid),message:'Заявка отправлена. Мы свяжемся с вами после проверки.'});
+});
+app.get('/api/site-leads', auth, admin, (req,res) => {
+ res.json({leads:db.prepare('SELECT id,business,contact,service,details,status,created_at FROM site_leads ORDER BY id DESC LIMIT 100').all()});
+});
 
 app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
 app.listen(PORT,'0.0.0.0',()=>console.log('WORKFORCE 3.0 listening on '+PORT));
