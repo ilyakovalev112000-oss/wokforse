@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /dashboard
+
+Sitemap: https://workforce-30-production.up.railway.app/sitemap.xml
