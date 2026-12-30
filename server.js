@@ -25,6 +25,16 @@ CREATE TABLE IF NOT EXISTS users (
  department TEXT DEFAULT 'Не указан',
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS directory_employees (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ name TEXT NOT NULL UNIQUE,
+ email TEXT,
+ department TEXT NOT NULL DEFAULT 'Не указан',
+ role TEXT NOT NULL DEFAULT 'Сотрудник',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+INSERT OR IGNORE INTO directory_employees(name, department, role)
+VALUES ('Филипчик Данил', 'Не указан', 'Сотрудник');
 CREATE TABLE IF NOT EXISTS announcements (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  title TEXT NOT NULL,
@@ -147,7 +157,12 @@ app.get('/api/dashboard', auth, (req,res) => {
  });
 });
 app.get('/api/employees', auth, (req,res) => {
- const rows = db.prepare('SELECT id,name,email,department,role FROM users ORDER BY name LIMIT 200').all();
+ const rows = db.prepare(`
+  SELECT id,name,email,department,role FROM users
+  UNION ALL
+  SELECT id,name,email,department,role FROM directory_employees
+  ORDER BY name LIMIT 200
+ `).all();
  res.json({ employees: rows });
 });
 app.post('/api/requests', auth, (req,res) => {
