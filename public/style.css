@@ -100,3 +100,32 @@ button:focus-visible,.nav:focus-visible,input:focus-visible,textarea:focus-visib
 ::selection{background:rgba(53,109,243,.2)}
 @media(hover:none){.panel:hover,.stat:hover,.authcard:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.main,.brand,h1,.welcome h2,.welcome p,.welcomefoot,.map-panel{animation:none!important}}
+
+/* Activity analytics — refined admin panel */
+.activity-panel{padding:0!important;overflow:hidden}
+.activity-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:25px 27px 20px;background:linear-gradient(115deg,#fff 0%,#f7f9ff 65%,#eef3ff 100%);border-bottom:1px solid var(--line)}
+.activity-head h2{font:800 20px Manrope;margin:8px 0 5px}
+.activity-head .muted{margin:0}
+.activity-live{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #dce8e2;background:#f1faf5;color:#27845a;border-radius:30px;font-size:9px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+.activity-live i{width:7px;height:7px;background:#35b779;border-radius:50%;box-shadow:0 0 0 4px #35b77920;animation:activityPulse 2s infinite}
+@keyframes activityPulse{50%{box-shadow:0 0 0 7px #35b77908}}
+.activity-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:20px 27px}
+.activity-metric{display:flex;align-items:center;gap:13px;padding:15px 16px;border:1px solid #e9edf5;border-radius:12px;background:#fff;transition:transform .25s ease,box-shadow .25s ease}
+.activity-metric:hover{transform:translateY(-3px);box-shadow:0 9px 22px #1e37600d}
+.metric-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;font-size:20px;font-weight:700}
+.metric-icon.people{background:#edf2ff;color:#356df3}.metric-icon.logins{background:#eaf8f1;color:#269966}.metric-icon.visits{background:#fff4e8;color:#c47a28}
+.activity-metric small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}
+.activity-metric strong{font:800 23px Manrope;color:var(--ink);font-variant-numeric:tabular-nums}
+.activity-table-title{display:flex;align-items:center;justify-content:space-between;padding:4px 27px 12px}
+.activity-table-title b{font:700 13px Manrope}
+.activity-table{padding:0 27px 8px}
+.activity-table table{min-width:690px}
+.activity-table th{padding-top:12px;padding-bottom:12px;background:#f8faff}
+.activity-table td{padding-top:12px;padding-bottom:12px}
+.activity-user{display:flex;align-items:center;gap:10px;min-width:155px}
+.activity-user b{font-size:12px}
+.activity-avatar{width:31px;height:31px;flex:none;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#e7eeff,#dce6ff);color:#356df3;font:800 12px Manrope}
+.count-chip{display:inline-flex;min-width:34px;justify-content:center;padding:5px 9px;border-radius:8px;font-weight:800;font-size:11px;font-variant-numeric:tabular-nums}
+.login-chip{background:#edf2ff;color:#356df3}.visit-chip{background:#eaf8f1;color:#269966}
+.activity-foot{margin-top:8px;padding:13px 27px 17px;border-top:1px solid var(--line);background:#fbfcfe;color:var(--muted);font-size:10px}
+@media(max-width:650px){.activity-head{align-items:flex-start;flex-direction:column;padding:21px}.activity-metrics{grid-template-columns:1fr;padding:15px 21px}.activity-metric{padding:12px}.activity-table-title{padding-left:21px;padding-right:21px}.activity-table{padding-left:12px;padding-right:12px}.activity-foot{padding-left:21px;padding-right:21px}}
