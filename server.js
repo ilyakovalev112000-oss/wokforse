@@ -299,5 +299,53 @@ app.get('/api/founder/leads', auth, founderOnly, (req,res) => {
  res.json({leads:db.prepare('SELECT id,business,contact,service,details,status,created_at FROM site_leads ORDER BY id DESC LIMIT 200').all()});
 });
 
+
+const aiBuildWindows = new Map();
+app.post('/api/ai-builder', async (req, res) => {
+ const now=Date.now(), ip=String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+ const windowStart=aiBuildWindows.get(ip);
+ if(windowStart && now-windowStart.started<60000 && windowStart.count>=4) return res.status(429).json({error:'Слишком много запросов. Попробуйте через минуту.'});
+ if(!windowStart || now-windowStart.started>=60000) aiBuildWindows.set(ip,{started:now,count:1});
+ else windowStart.count++;
+ const business=clean(req.body.business), description=clean(req.body.description), kind=clean(req.body.kind), style=clean(req.body.style), city=clean(req.body.city), contact=clean(req.body.contact);
+ const allowedKinds=['business','portfolio','cafe','shop','event','personal'];
+ const allowedStyles=['modern','minimal','bold','elegant'];
+ const sections=Array.isArray(req.body.sections)?req.body.sections.filter(x=>['services','about','benefits','contacts'].includes(x)):[];
+ if(business.length<2||business.length>70||description.length<15||description.length>700||!allowedKinds.includes(kind)||!allowedStyles.includes(style)||city.length>70||contact.length>100) return res.status(400).json({error:'Проверьте описание и параметры сайта.'});
+ if(!process.env.OPENAI_API_KEY) return res.status(503).json({error:'ИИ пока не подключён: на сервере не задан секрет OPENAI_API_KEY. Пока можно пользоваться обычным конструктором.'});
+ try {
+  const prompt = [
+   'Создай полноценный, оригинальный, современный одностраничный сайт на русском языке по заданию пользователя.',
+   'Верни только полный HTML-документ, начиная с <!doctype html>. Весь CSS помести внутрь одного style. Не добавляй Markdown-ограждения.',
+   'Требования: адаптивный дизайн для телефона и компьютера; продуманная визуальная иерархия; выразительная типографика; качественная сетка; понятная навигация; работающие якорные ссылки; карточки и CTA; аккуратные состояния наведения.',
+   'Не используй JavaScript, script-теги, inline-обработчики, внешние библиотеки, внешние шрифты, изображения и сетевые запросы. Не выдумывай факты, отзывы, адреса, цены, награды и контакты. Если информации нет, используй нейтральный заполнитель или не показывай её.',
+   'Не вставляй опасные формы сбора паролей, платёжных данных или чувствительной информации. Для контактов используй только предоставленную пользователем строку.',
+   'Не добавляй комментарии до или после HTML. HTML должен быть самодостаточным и безопасным для предпросмотра в изолированном iframe.',
+   '',
+   'Название: '+business,
+   'Описание: '+description,
+   'Тип сайта: '+kind,
+   'Визуальный стиль: '+style,
+   'Город: '+(city||'не указан'),
+   'Контакт/ссылка: '+(contact||'не указан'),
+   'Разделы: '+sections.join(', '),
+   'Сделай дизайн не шаблонным: придумай подходящий именно этому проекту макет, тексты и визуальные детали.'
+  ].join('\n');
+  const response=await fetch('https://api.openai.com/v1/responses',{
+   method:'POST',
+   headers:{'Authorization':'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},
+   body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-6-luna',input:prompt,max_output_tokens:7000})
+  });
+  const result=await response.json();
+  if(!response.ok){console.error('AI builder API error',response.status,result.error?.type||'unknown');return res.status(502).json({error:'Сервис ИИ временно не смог создать сайт. Попробуйте ещё раз позже.'});}
+  const html=result.output_text || (result.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n');
+  if(typeof html!=='string'||!/^\s*<!doctype html/i.test(html)||html.length>50000||/<script\b|\son[a-z]+\s*=|<iframe\b/i.test(html)) return res.status(502).json({error:'ИИ вернул неподходящий формат. Попробуйте уточнить описание.'});
+  res.json({html,engine:'openai'});
+ } catch(error) {
+  console.error('AI builder request failed',error.message);
+  res.status(502).json({error:'Не удалось связаться с ИИ. Попробуйте позже.'});
+ }
+});
+
 app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
 app.listen(PORT,'0.0.0.0',()=>console.log('WORKFORCE 3.0 listening on '+PORT));
