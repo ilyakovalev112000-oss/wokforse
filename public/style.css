@@ -59,3 +59,44 @@ footer{animation:fadeUp .8s .2s var(--ease-out) both}
 .map-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.map-intro h2{font:800 21px Manrope;margin:10px 0 8px}.map-intro p{max-width:650px;color:#68758a;font-size:13px;line-height:1.7;margin:0}.map-status{white-space:nowrap;background:#edf2ff;color:#356df3;border-radius:20px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:.8px}.map-panel{padding:12px;overflow:hidden}#minskMap{height:540px;width:100%;border-radius:11px;z-index:1;background:#e8edf4}.map-legend{display:flex;align-items:center;gap:8px;padding:13px 5px 3px;font-size:11px;color:#68758a}.map-dot{width:10px;height:10px;border-radius:50%;background:#356df3;border:2px solid white;box-shadow:0 0 0 2px #356df3}.map-note{color:#8792a4}@media(max-width:650px){.map-intro{display:block}.map-status{display:inline-block;margin-top:14px}#minskMap{height:420px}.map-legend{flex-wrap:wrap}}
 
 #minskMap{display:block;border:0;}
+
+
+/* WORKFORCE 3.0 — expanded motion package */
+:root{--motion-spring:cubic-bezier(.2,.85,.25,1.25)}
+.main{animation:mainReveal .75s var(--ease-out) both}
+@keyframes mainReveal{from{opacity:0;filter:blur(5px);transform:translateY(12px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+.brand{animation:brandAppear .8s var(--ease-out) both}
+@keyframes brandAppear{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+.sidebottom .online{animation:onlineBeat 2s ease-in-out infinite;box-shadow:0 0 0 0 rgba(56,199,138,.45)}
+@keyframes onlineBeat{0%,100%{box-shadow:0 0 0 0 rgba(56,199,138,.35)}50%{box-shadow:0 0 0 7px rgba(56,199,138,0)}}
+.panel{position:relative;overflow:hidden}
+.panel:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,#6e94ff,transparent);opacity:0;transition:opacity .35s ease}
+.panel:hover:before{opacity:.8}
+.panel:hover{box-shadow:0 13px 34px rgba(25,42,70,.065);border-color:#dce5f8}
+.stat{position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:110px;height:110px;right:-55px;top:-60px;border-radius:50%;background:radial-gradient(circle,rgba(53,109,243,.12),transparent 70%);transition:transform .5s var(--ease-out)}
+.stat:hover:after{transform:scale(2.2)}
+h1{animation:titleSlide .6s var(--ease-out) both}
+@keyframes titleSlide{from{opacity:0;letter-spacing:1.5px;transform:translateY(7px)}to{opacity:1;letter-spacing:0;transform:translateY(0)}}
+.authcard,.welcome{transition:transform .4s var(--ease-out),box-shadow .4s ease}
+.authcard:hover{transform:translateY(-3px);box-shadow:0 22px 55px rgba(25,42,70,.09)}
+.welcome h2{animation:textRise .9s .12s var(--ease-out) both}
+.welcome p{animation:textRise .9s .22s var(--ease-out) both}
+.welcomefoot{animation:textRise .9s .32s var(--ease-out) both}
+@keyframes textRise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.avatar{position:relative}
+.avatar:after{content:"";position:absolute;inset:-3px;border:1px solid rgba(53,109,243,.28);border-radius:50%;transform:scale(.85);opacity:0;transition:transform .35s ease,opacity .35s ease}
+.profile:hover .avatar:after{transform:scale(1.15);opacity:1}
+button,select{ -webkit-tap-highlight-color:transparent}
+button:focus-visible,.nav:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(53,109,243,.25);outline-offset:3px}
+#chat .item{border-radius:9px;padding-left:12px;padding-right:12px;transition:background .25s ease,transform .25s var(--ease-out)}
+#chat .item:hover{background:#f7f9ff;transform:translateX(3px)}
+.map-panel{animation:mapArrive .8s var(--ease-out) both}
+@keyframes mapArrive{from{opacity:0;transform:scale(.985) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.map-status{animation:statusPulse 3s ease-in-out infinite}
+@keyframes statusPulse{0%,100%{box-shadow:0 0 0 0 rgba(53,109,243,0)}50%{box-shadow:0 0 0 5px rgba(53,109,243,.08)}}
+#minskMap{transition:filter .4s ease,transform .5s var(--ease-out)}
+.map-panel:hover #minskMap{filter:saturate(1.08);transform:scale(1.002)}
+::selection{background:rgba(53,109,243,.2)}
+@media(hover:none){.panel:hover,.stat:hover,.authcard:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.main,.brand,h1,.welcome h2,.welcome p,.welcomefoot,.map-panel{animation:none!important}}
