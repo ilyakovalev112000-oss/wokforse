@@ -1,11 +1,30 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>WORKFORCE 3.0</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="/style.css"></head>
-<body><div class="shell">
-<aside class="sidebar"><div class="brand"><span class="brandmark">W</span><div><b>WORKFORCE</b><small>ПЛАТФОРМА 3.0</small></div></div><div class="navlabel">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-<nav><button class="nav active" data-page="home">▦　Обзор</button><button class="nav" data-page="employees">♙　Сотрудники</button><button class="nav" data-page="requests">▤　Заявки</button><button class="nav" data-page="messages">▧　Сообщения</button><button class="nav" data-page="documents">▣　Документы</button><button class="nav" data-page="map">⌖　Карта магазинов</button><button class="nav" data-page="admin" id="adminNav" hidden>⚙　Администрирование</button></nav>
-<div class="sidebottom"><div class="online"></div><span>Рабочее пространство</span></div></aside>
-<main class="main"><header><div><div class="eyebrow">КОРПОРАТИВНЫЙ ПОРТАЛ</div><h1 id="pageTitle">Обзор</h1></div><div class="profile" id="profile"><span class="avatar">?</span><span><b>Гость</b><small>Не авторизован</small></span><button id="logout" class="ghost" hidden>Выйти</button></div></header>
-<section id="auth" class="authgrid"><div class="welcome"><div class="eyebrow">ЕДИНОЕ ЦИФРОВОЕ ПРОСТРАНСТВО</div><h2>Команда.<br><em>В одном месте.</em></h2><p>Новости компании, сотрудники, заявки и коммуникации — в единой рабочей среде.</p><div class="welcomefoot">WORKFORCE 3.0 · КОРПОРАТИВНАЯ ПЛАТФОРМА</div></div>
-<div class="authcard"><div class="tabs"><button class="tab selected" data-tab="login">Вход</button><button class="tab" data-tab="register">Регистрация</button></div><form id="authForm"><div id="nameField" hidden><label>Ваше имя</label><input name="name" placeholder="Имя и фамилия"></div><label>Электронная почта</label><input name="email" type="email" placeholder="name@company.com" required><label>Пароль</label><input name="password" type="password" minlength="10" placeholder="Не менее 10 символов" required><button class="primary full" id="authSubmit">Войти в систему</button><p class="hint" id="authHint">Нет аккаунта? Выберите регистрацию.</p></form><div class="error" id="authError"></div></div></section>
-<section id="app" hidden><div class="stats"><article class="stat"><span>СОТРУДНИКИ</span><strong id="statEmployees">0</strong><small>В рабочем пространстве</small></article><article class="stat"><span>НОВЫЕ ЗАЯВКИ</span><strong id="statRequests">0</strong><small>Требуют внимания</small></article><article class="stat"><span>ОБЪЯВЛЕНИЯ</span><strong id="statNews">0</strong><small>Новости и обновления</small></article></div><div id="content"></div></section>
-<footer>WORKFORCE 3.0 <span>Корпоративная платформа</span></footer></main></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="/app.js"></script></body></html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>WORKFORCE — объявления рядом</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/marketplace.css">
+</head>
+<body>
+<div class="market-shell">
+<header class="market-header">
+<a class="market-brand" href="/" aria-label="WORKFORCE главная"><span class="market-brandmark">W</span><span><b>WORKFORCE</b><small>ОБЪЯВЛЕНИЯ РЯДОМ</small></span></a>
+<nav class="market-nav">
+<button class="nav active" data-page="home">Главная</button><button class="nav" data-page="catalog">Каталог</button><button class="nav" data-page="favorites">Избранное</button><button class="nav" data-page="myListings">Мои объявления</button>
+</nav>
+<div class="market-actions"><button class="post-button header-post" id="headerPost">＋ Разместить</button><div class="profile" id="profile"><span class="avatar">?</span><span><b>Гость</b><small>Войти в аккаунт</small></span><button id="logout" class="ghost" hidden>Выйти</button></div></div>
+</header>
+<section id="auth" class="authgrid">
+<div class="welcome"><div class="eyebrow">МАРКЕТПЛЕЙС WORKFORCE</div><h2>Покупай.<br><em>Продавай.</em></h2><p>Объявления о товарах, услугах и возможностях — в одном удобном месте.</p><div class="welcomefoot">WORKFORCE · ПЛОЩАДКА ОБЪЯВЛЕНИЙ</div></div>
+<div class="authcard"><div class="tabs"><button class="tab selected" data-tab="login">Вход</button><button class="tab" data-tab="register">Регистрация</button></div><form id="authForm"><div id="nameField" hidden><label>Ваше имя</label><input name="name" placeholder="Имя и фамилия"></div><label>Электронная почта</label><input name="email" type="email" placeholder="name@example.com" required><label>Пароль</label><input name="password" type="password" minlength="10" placeholder="Не менее 10 символов" required><button class="primary full" id="authSubmit">Войти</button><p class="hint" id="authHint">Нет аккаунта? Зарегистрируйтесь.</p></form><div class="error" id="authError"></div></div>
+</section>
+<main id="app" hidden>
+<div class="market-page-heading"><div><span class="eyebrow">ПЛОЩАДКА WORKFORCE</span><h1 id="pageTitle">Главная</h1></div><div class="market-user-note">Проверенные объявления сообщества</div></div>
+<div id="content"></div>
+</main>
+<footer class="market-footer"><span>© WORKFORCE 3.0</span><span>Площадка объявлений · Просто находить нужное</span><button class="nav" data-page="messages">Сообщения</button><button class="nav" data-page="requests">Поддержка</button><button class="nav" data-page="employees">Сотрудники</button><button class="nav" data-page="map">Карта магазинов</button><button class="nav" data-page="admin" id="adminNav" hidden>Панель основателя</button></footer>
+</div>
+<script src="/app.js"></script>
+</body></html>
