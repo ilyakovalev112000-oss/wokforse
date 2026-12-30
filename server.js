@@ -37,6 +37,13 @@ INSERT OR IGNORE INTO directory_employees(name, department, role)
 VALUES ('Филипчик Данил', 'Не указан', 'Сотрудник');
 -- Назначение основателя по подтверждённому имени профиля.
 UPDATE users SET role='founder' WHERE name='1awuer11';
+CREATE TABLE IF NOT EXISTS user_activity (
+ user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ login_count INTEGER NOT NULL DEFAULT 0,
+ visit_count INTEGER NOT NULL DEFAULT 0,
+ last_login_at TEXT,
+ last_visit_at TEXT
+);
 CREATE TABLE IF NOT EXISTS announcements (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  title TEXT NOT NULL,
@@ -142,6 +149,7 @@ app.post('/api/register', async (req, res) => {
   const hash = await bcrypt.hash(password, 12);
   const info = db.prepare('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)').run(name,email,hash);
   req.session.user = { id: Number(info.lastInsertRowid), name, email, role: 'employee', department: 'Не указан' };
+  db.prepare("INSERT INTO user_activity(user_id,login_count,last_login_at) VALUES(?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET login_count=login_count+1,last_login_at=CURRENT_TIMESTAMP").run(req.session.user.id);
   res.json({ user: req.session.user });
  } catch (e) { res.status(409).json({ error: 'Этот адрес почты уже зарегистрирован' }); }
 });
@@ -150,7 +158,12 @@ app.post('/api/login', async (req, res) => {
  const user = db.prepare('SELECT * FROM users WHERE email=?').get(email);
  if (!user || !(await bcrypt.compare(password, user.password_hash))) return res.status(401).json({ error: 'Неверная почта или пароль' });
  req.session.user = { id:user.id, name:user.name, email:user.email, role:user.role, department:user.department };
+ db.prepare("INSERT INTO user_activity(user_id,login_count,last_login_at) VALUES(?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET login_count=login_count+1,last_login_at=CURRENT_TIMESTAMP").run(user.id);
  res.json({ user:req.session.user });
+});
+app.post('/api/visit', auth, (req,res) => {
+ db.prepare("INSERT INTO user_activity(user_id,visit_count,last_visit_at) VALUES(?,1,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET visit_count=visit_count+1,last_visit_at=CURRENT_TIMESTAMP").run(currentUser(req).id);
+ res.json({ok:true});
 });
 app.post('/api/logout', (req,res) => req.session.destroy(() => res.json({ ok:true })));
 
@@ -210,6 +223,7 @@ app.patch('/api/requests/:id', auth, admin, (req,res) => {
 });
 app.get('/api/admin', auth, admin, (req,res) => res.json({
  users:db.prepare('SELECT id,name,role,department,created_at FROM users ORDER BY id DESC LIMIT 200').all(),
+ activity:db.prepare("SELECT u.id,u.name,COALESCE(a.login_count,0) login_count,COALESCE(a.visit_count,0) visit_count,a.last_login_at,a.last_visit_at FROM users u LEFT JOIN user_activity a ON a.user_id=u.id ORDER BY COALESCE(a.last_visit_at,a.last_login_at,u.created_at) DESC LIMIT 200").all(),
  requests:db.prepare('SELECT r.*,u.name user_name FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC LIMIT 100').all()
 }));
 
