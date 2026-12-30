@@ -160,9 +160,9 @@ app.get('/api/dashboard', auth, (req,res) => {
 });
 app.get('/api/employees', auth, (req,res) => {
  const rows = db.prepare(`
-  SELECT id,name,email,department,role FROM users
+  SELECT id,name,department,role FROM users
   UNION ALL
-  SELECT id,name,email,department,role FROM directory_employees
+  SELECT id,name,department,role FROM directory_employees
   ORDER BY name LIMIT 200
  `).all();
  res.json({ employees: rows });
@@ -200,7 +200,7 @@ app.patch('/api/requests/:id', auth, admin, (req,res) => {
  res.json({ok:true});
 });
 app.get('/api/admin', auth, admin, (req,res) => res.json({
- users:db.prepare('SELECT id,name,email,role,department,created_at FROM users ORDER BY id DESC LIMIT 200').all(),
+ users:db.prepare('SELECT id,name,role,department,created_at FROM users ORDER BY id DESC LIMIT 200').all(),
  requests:db.prepare('SELECT r.*,u.name user_name FROM requests r JOIN users u ON u.id=r.user_id ORDER BY r.id DESC LIMIT 100').all()
 }));
 
