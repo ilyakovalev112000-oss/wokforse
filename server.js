@@ -155,6 +155,14 @@ function admin(req, res, next) {
  if (!currentUser(req) || !['admin','founder'].includes(currentUser(req).role)) return res.status(403).json({ error: 'Недостаточно прав' });
  next();
 }
+function founderOnly(req, res, next) {
+ const u=currentUser(req);
+ if (!u) return res.status(401).json({ error: 'Войдите в аккаунт основателя' });
+ const fresh=db.prepare('SELECT id,name,role FROM users WHERE id=?').get(u.id);
+ if (!fresh || fresh.role !== 'founder') return res.status(403).json({ error: 'Этот раздел доступен только основателю WORKFORCE' });
+ req.session.user={...u,role:fresh.role,name:fresh.name};
+ next();
+}
 
 app.get('/api/me', (req, res) => {
  const u=currentUser(req);
@@ -282,6 +290,13 @@ app.post('/api/site-leads', (req,res) => {
 });
 app.get('/api/site-leads', auth, admin, (req,res) => {
  res.json({leads:db.prepare('SELECT id,business,contact,service,details,status,created_at FROM site_leads ORDER BY id DESC LIMIT 100').all()});
+});
+
+app.get('/api/founder/me', auth, founderOnly, (req,res) => {
+ res.json({user:{name:currentUser(req).name,role:'founder'}});
+});
+app.get('/api/founder/leads', auth, founderOnly, (req,res) => {
+ res.json({leads:db.prepare('SELECT id,business,contact,service,details,status,created_at FROM site_leads ORDER BY id DESC LIMIT 200').all()});
 });
 
 app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
